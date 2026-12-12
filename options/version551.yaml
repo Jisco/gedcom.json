@@ -41,6 +41,8 @@ Definition:
     Property: Birth
   - Tag: BLES
     Property: Blessing
+  - Tag: BLOB
+    Property: Blob
   - Tag: CALN
     Property: CallNumber
   - Tag: CAST
@@ -174,6 +176,8 @@ Definition:
     Property: Immigration
   - Tag: LANG
     Property: Language
+  - Tag: LEGA
+    Property: Legatee
   - Tag: LATI
     Property: Latitude
   - Tag: LONG
@@ -219,6 +223,8 @@ Definition:
     Property: Ordianance
   - Tag: ORDN
     Property: Ordination
+  - Tag: PAGE
+    Property: Page
   - Tag: PEDI
     Property: Pedigree
   - Tag: PHON

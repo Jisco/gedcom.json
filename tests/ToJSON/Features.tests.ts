@@ -1,7 +1,26 @@
 import { expect } from 'chai';
+import { readFileSync } from 'fs';
 import { ParseText } from '../../src/ToJSON/parsing/parsing';
 
 describe('Features', () => {
+  it('Default definition handles PAGE, LEGA and BLOB', () => {
+    const testData = `
+    0 @I1@ INDI
+    1 SOUR @S1@
+    2 PAGE 42
+    1 LEGA @I2@
+    1 OBJE
+    2 BLOB data
+    0 TRLR`;
+
+    const options = readFileSync('options/version551.yaml', 'utf8');
+    const result = JSON.stringify(ParseText(testData, options).Object);
+
+    expect(result).to.contain('"Page":"42"');
+    expect(result).to.contain('Legatee');
+    expect(result).to.contain('Blob');
+  });
+
   it('Replace Text', () => {
     let testData = `
     0 @1@ INDI

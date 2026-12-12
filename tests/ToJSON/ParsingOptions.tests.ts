@@ -20,16 +20,16 @@ describe('Parsing Options', () => {
     expect(options.GetFilePath()).to.equal('ABC');
   });
 
-  // it('Config File', () => {
-  //   const options = new ParsingOptions();
+  it('Config File', () => {
+    const options = new ParsingOptions();
 
-  //   mock({
-  //     'ABC.yaml': 'ABC',
-  //   });
+    mock({
+      'ABC.yaml': 'ABC',
+    });
 
-  //   options.SetConfigFile('ABC.yaml');
-  //   expect(options.GetConfig()).to.equal('ABC');
-  // });
+    options.SetConfigFile('ABC.yaml');
+    expect(options.GetConfig()).to.equal('ABC');
+  });
 
   it('Config', () => {
     const options = new ParsingOptions();
