@@ -43,7 +43,7 @@ export function ParseLine(line: string, lineNumber: number, lastLevel: number): 
     return undefined;
   }
 
-  value = trim(`${valueOrTag} ${value}`);
+  value = trim(join(drop(splitWithDelimiter, 2), ' '));
 
   if (trim(value) === 'undefined' || isEmpty(trim(value))) {
     value = undefined;

@@ -8,17 +8,15 @@ Live example: [CodeSandbox](https://codesandbox.io/s/blissful-elbakyan-tofq8?fil
 
 ## Description
 
-This package can be used to parse a file or a string from gedcom format to an object. The object can be used for further data processing or just to create an JSON file.
+This package can be used to parse a file or a string from gedcom format to an object. The object can be used for further data processing or just to create an JSON file. The object can also be converted back to GEDCOM (see [JSON to GEDCOM](#json-to-gedcom)).
 
-:warning: **Conversion from JSON or JS to GEDCOM is currently under development** :warning:
-
-A [predefined yaml configuration file](/options/version551.yaml) ([GEDCOM Version 5.5.1](https://edge.fscdn.org/assets/img/documents/ged551-5bac5e57fe88dd37df0e153d9c515335.pdf)) is already included for parsing the data. This is based on the original long name of the gedcom tags and should reflect the structure as best as possible. It's used by default if no other configuration is given.
+A [predefined yaml configuration file](/options/version551.yaml) ([GEDCOM Version 5.5.1](https://edge.fscdn.org/assets/img/documents/ged551-5bac5e57fe88dd37df0e153d9c515335.pdf)) is already included for parsing the data and for the conversion back. This is based on the original long name of the gedcom tags and should reflect the structure as best as possible. It's used by default if no other configuration is given.
 
 So this file can be used as a template if the target object should look different.
 
 ## Why
 
-This is just a side project to import (and later export) GEDCOM files to another project of myself [Visual Family Tree](https://github.com/Jisco/VisualFamilyTree).
+This is just a side project to import and export GEDCOM files to another project of myself [Visual Family Tree](https://github.com/Jisco/VisualFamilyTree).
 
 I am aware that there are already several parsers for the gedcom format. However, I have found few that parse directly into an javascript object and if so, then you have to parse\search this object in order to be able to use it for your own purpose. I want to avoid this parsing and searching by parsing directly to the target format.
 
@@ -32,23 +30,28 @@ I am aware that there are already several parsers for the gedcom format. However
 
 ##### Via commandline
 
-Just run npx ts-node src/console.ts with the wanted flags. Eg if you run "npm run demo:JSON" it will execute "ts-node src/console.ts --path 'examples/simpsons.get'" and will print out the Simpsons GEDCOM example file as JSON object in the console. With "npm run demoFile:JSON" it will do the same but prints the JSON object in a 'test.json' file.
+Just run npx ts-node src/console.ts with the wanted flags. Eg if you run "npm run demo:JSON" it will execute "ts-node src/console.ts --path 'examples/simpsons.ged'" and will print out the Simpsons GEDCOM example file as JSON object in the console. With "npm run demoFile:JSON" it will do the same but prints the JSON object in a 'test.json' file.
 
 | Flag             | Description                                                                 |
 | ---------------- | --------------------------------------------------------------------------- |
+| --mode _GEDCOM_  | Convert from JSON to GEDCOM instead of GEDCOM to JSON (default: _JSON_)     |
 | --onlyStats      | Only print the parsing statistcs to the console                             |
 | --opt _xxx.yaml_ | Set the path to the yaml [definition file](#create-your-own-defintion-file) |
-| --out _xxx.json_ | File path to print into                                                     |
-| --path _xxx.ged_ | Set the path to the GEDCOM file                                             |
+| --out _xxx_      | File path to print into (_.json_, or _.ged_ with `--mode GEDCOM`)           |
+| --path _xxx_     | Set the path to the GEDCOM file (or to the JSON file with `--mode GEDCOM`)  |
 | --silent         | Don't print anything to the console                                         |
 | --showProgress   | Print the progress during processing the file                               |
+
+###### JSON to GEDCOM
+
+With `--mode GEDCOM` the JSON file in `--path` is converted back to GEDCOM and printed to the console or, with `--out`, to a file. E.g. "npm run demoFile:GEDCOM" converts 'test.json' to 'test.ged', so run "npm run demoFile:JSON" first.
 
 ##### Via Node or JS
 
 In your js\ts file you can import the parsing file via
 
 ```typescript
-import { JsonParsing, ParsingOptions } from 'gedcom.json';
+import { JsonParsing, ParsingOptions, ConvertToGedcom } from 'gedcom.json';
 ```
 
 Create an new parsing options object.
@@ -125,6 +128,22 @@ parse.SaveAs(result.Object, 'test.json');
 | NotParsedLinesWithoutGEDCOMTagCount | Count of all lines that has _NOT_ been parsed because their tag is not defined in the yaml definition file |
 | IncorrectLinesCount                 | Count of all incorrect lines (no tag, too long etc pp)                                                     |
 | IncorrectLines                      | Array of object from incorrect lines. Properties: _LineNumber_, _Line_ and _Text_                          |
+
+### JSON to GEDCOM
+
+The object (or the content of a saved JSON file) can be converted back to GEDCOM. The yaml definition, which was used for the parsing, is used in reverse, so pass the same configuration.
+
+```typescript
+const gedcom = ConvertToGedcom(result.Object, parsingOptions.GetConfig());
+```
+
+GEDCOM to JSON to GEDCOM to JSON results in the same JSON, and converting again results in the same GEDCOM text. This was verified with the example files and about 100 other public GEDCOM files (up to 47 MB).
+
+Keep in mind:
+
+- Only tags and properties of the yaml definition are converted. Everything the parser discards (e.g. undefined tags) is not part of the JSON and can not be restored.
+- The generated GEDCOM is not identical to the original text. The tags are written in the order of the definition file, long values are split into `CONC`/`CONT` lines and an empty sub tag (`TYPE`) is added where the parser created an empty object for an empty tag.
+- If you changed the yaml definition, use the same file for both directions.
 
 ### Create your own defintion file
 

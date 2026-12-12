@@ -31,6 +31,11 @@ describe('ProcessLine Tests', () => {
       expect(result).to.be.undefined;
     });
 
+    it('Undefined definitions', () => {
+      let result = SearchDefinitionDeep(undefined as any, [], 'Tag');
+      expect(result).to.be.undefined;
+    });
+
     it('Find local definition', () => {
       let result = SearchDefinitionDeep(
         [

@@ -102,6 +102,43 @@ function GetLocalDefinition(tag: string): TagDefinition | undefined {
   return new TagDefinition(definition);
 }
 
+/**
+ * All definitions of a tag with their parent tag path, so the (deep) definition tree is only scanned once
+ */
+const definitionIndexes = new WeakMap<object, Map<string, { Definition: any; Path: string[] }[]>>();
+
+function GetDefinitionIndex(properties: any[]) {
+  let index = definitionIndexes.get(properties);
+  if (index) {
+    return index;
+  }
+
+  index = new Map();
+  eachDeep(properties, (val: any, key: string, parent: any, context: any) => {
+    if (key !== 'Tag') {
+      return;
+    }
+
+    const entry = {
+      Definition: parent,
+      Path: filter(
+        map(context.parents, (x) => x.value.Tag),
+        (x) => x !== undefined
+      ),
+    };
+
+    const entries = index!.get(val);
+    if (entries) {
+      entries.push(entry);
+    } else {
+      index!.set(val, [entry]);
+    }
+  });
+
+  definitionIndexes.set(properties, index);
+  return index;
+}
+
 export function SearchDefinitionDeep(properties: any[], searchpath: ParsingPath[], searchedTag: string): any {
   // search path
   let specificPath = map(searchpath, (x) => x.Tag);
@@ -114,18 +151,7 @@ export function SearchDefinitionDeep(properties: any[], searchpath: ParsingPath[
   }
 
   // search all tag definitions
-  let tagDefinitions: any[] = [];
-  eachDeep(properties, (val: any, key: string, parent: any, context: any) => {
-    if (key === 'Tag' && val === searchedTag) {
-      tagDefinitions.push({
-        Definition: parent,
-        Path: filter(
-          map(context.parents, (x) => x.value.Tag),
-          (x) => x !== undefined
-        ),
-      });
-    }
-  });
+  let tagDefinitions = properties ? GetDefinitionIndex(properties).get(searchedTag) ?? [] : [];
 
   // explicit local path
   let pathStartWithsTag;

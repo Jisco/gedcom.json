@@ -36,7 +36,7 @@ export function CreateResult(objects: ParsingObject[]) {
 
   // create all main objects
   forEach(mainObjectIndexes, (mainObjectIndex) => {
-    let mainObjectSubObjects = take(slice(objects, mainObjectIndex.StartIndex), mainObjectIndex.EndIndex - mainObjectIndex.StartIndex);
+    let mainObjectSubObjects = slice(objects, mainObjectIndex.StartIndex, mainObjectIndex.EndIndex);
     mainObjects.push(CreateMainObject(mainObjectSubObjects));
   });
 
@@ -187,6 +187,7 @@ export function CreateMainObject(objects: ParsingObject[]): MainObject {
       }
 
       if (!objectPath.has(result, partPath)) {
+        EnsureObjectAncestors(result, partPath);
         objectPath.set(result, partPath, {});
         return;
       }
@@ -222,12 +223,15 @@ class MainObject {
 
 export function GetMainObjectIndexes(objects: ParsingObject[]) {
   // get all objects with level 0
-  let mainObjects = filter(objects, (x) => x.StartLevel === 0);
   let mainObjectIndexes: number[] = [];
 
-  forEach(mainObjects, (mainObject) => {
-    mainObjectIndexes.push(indexOf(objects, mainObject));
+  forEach(objects, (obj, index) => {
+    if (obj.StartLevel === 0) {
+      mainObjectIndexes.push(index);
+    }
   });
+
+  let mainObjects = mainObjectIndexes;
 
   let mainObjectIndexObject = [];
 
@@ -281,6 +285,21 @@ export function SetObject(mainObject: Object, path: string[], value: Object, def
   objectPath.set(mainObject, path, [oldValue, value]);
 }
 
+// any ancestor could be a primitive (e.g. a string value); convert it to an object holding the value
+function EnsureObjectAncestors(obj: any, path: string[]) {
+  for (let i = 1; i < path.length; i++) {
+    const ancestorPath = path.slice(0, i);
+    if (!objectPath.has(obj, ancestorPath)) {
+      break;
+    }
+
+    const ancestorValue = objectPath.get(obj, ancestorPath);
+    if (!isObject(ancestorValue)) {
+      objectPath.set(obj, ancestorPath, { Value: ancestorValue });
+    }
+  }
+}
+
 export function SetOrCreateArray(obj: any, path: string[], definition: TagDefinition, value: any) {
   // should be a single value -> last wins
   if (definition.IsSingleValue) {
@@ -295,18 +314,7 @@ export function SetOrCreateArray(obj: any, path: string[], definition: TagDefini
   }
 
   if (!objectPath.has(obj, path)) {
-    // parent object could be a string or array, check this an create object if needed
-    let parentPath = dropRight(fclone(path));
-    if (objectPath.has(obj, parentPath)) {
-      let parentValue = objectPath.get(obj, parentPath);
-
-      if (!isObject(parentValue)) {
-        let convertedValue = {};
-        objectPath.set(convertedValue, 'Value', parentValue);
-        objectPath.set(obj, parentPath, convertedValue);
-      }
-    }
-
+    EnsureObjectAncestors(obj, path);
     objectPath.set(obj, path, value);
     return;
   }
