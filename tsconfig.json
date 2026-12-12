@@ -3,10 +3,13 @@
       "module": "commonjs",
       "esModuleInterop": true,
       "target": "es6",
-      "moduleResolution": "node",
+      "moduleResolution": "node10",
+      "ignoreDeprecations": "6.0",
+      "rootDir": "src",
       "sourceMap": true,
       "outDir": "dist",
-      "strict": true
+      "strict": true,
+      "types": ["node", "mocha"]
     },
     "lib": ["es2015"],
     "exclude": [
@@ -21,3 +24,4 @@
       "./node_modules/@types/node/index.d.ts"
     ],
   }
+

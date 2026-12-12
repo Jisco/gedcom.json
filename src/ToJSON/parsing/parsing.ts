@@ -35,10 +35,10 @@ export function ParseText(text?: string, parsingOptions?: string, invokeProgress
   let lastLevel = 0;
   let lineNumber = 1;
   let lines = split(text, '\n');
-  let yamlOptions: string | object | undefined = {};
+  let yamlOptions: unknown = {};
 
   try {
-    yamlOptions = yaml.safeLoad(parsingOptions);
+    yamlOptions = yaml.load(parsingOptions);
     SetParsingOptions(yamlOptions);
   } catch (e) {
     ResetProcessing();
@@ -117,10 +117,10 @@ function ExecuteParseFile(
   let lr = new LineByLineReader(path);
   let lastLevel = 0;
   let lineNumber = 1;
-  let yamlOptions: string | object | undefined = {};
+  let yamlOptions: unknown = {};
 
   try {
-    yamlOptions = yaml.safeLoad(parsingOptions);
+    yamlOptions = yaml.load(parsingOptions);
     SetParsingOptions(yamlOptions);
   } catch (e) {
     errorCallback(e);

@@ -3,7 +3,7 @@ import yargs from 'yargs';
 import { Convert as ConvertToJSON } from './ToJSON/console';
 
 const { hideBin } = require('yargs/helpers');
-let argv = yargs(hideBin(process.argv)).argv;
+let argv = yargs(hideBin(process.argv)).parseSync();
 
 if (!argv.mode || argv.mode === 'JSON') {
   ConvertToJSON(argv);
