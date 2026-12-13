@@ -29,7 +29,8 @@ export default class ParsingOptions {
   }
 
   GetConfig() {
-    return this.config ?? require('fs').readFileSync('options/version551.yaml', 'utf8');
+    // resolved relative to the package, so it also works if the working directory is not the package root
+    return this.config ?? require('fs').readFileSync(require('path').join(__dirname, '../../../options/version551.yaml'), 'utf8');
   }
 
   SetProgressFunction(func: (linesCount: number, actualLine: number) => void) {

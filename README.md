@@ -6,6 +6,8 @@
 
 Live example: [CodeSandbox](https://codesandbox.io/s/blissful-elbakyan-tofq8?file=/index.html)
 
+Runnable Node example (GEDCOM to JSON and back to GEDCOM): [sandbox](/sandbox) - `cd sandbox && npm install && npm start`
+
 ## Description
 
 This package can be used to parse a file or a string from gedcom format to an object. The object can be used for further data processing or just to create an JSON file. The object can also be converted back to GEDCOM (see [JSON to GEDCOM](#json-to-gedcom)).

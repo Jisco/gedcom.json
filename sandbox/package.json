@@ -1,0 +1,13 @@
+{
+  "name": "gedcom-json-sandbox",
+  "version": "1.0.0",
+  "description": "Example: GEDCOM to JSON and JSON back to GEDCOM with gedcom.json",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "gedcom.json": "^1.1.0"
+  }
+}
