@@ -10,3 +10,4 @@ tests
 package-lock.json
 LICENSE
 tsconfig.json
+sandbox
